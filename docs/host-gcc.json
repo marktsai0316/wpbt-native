@@ -1,0 +1,65 @@
+{
+  "host": "Linux",
+  "tests": [
+    {
+      "test": "compiler",
+      "status": "PASS",
+      "detail": "gcc (Debian 14.2.0-19) 14.2.0\nCopyright (C) 2024 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\n\n"
+    },
+    {
+      "test": "Debug/unit/build",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "test": "Debug/unit",
+      "status": "PASS",
+      "detail": "PASS: normal, uint64 boundary, unavailable, sanitization, cleanup\nPASS: allocation failure\nPASS: output failure and cleanup\nPASS: malformed string handling\nPASS: invalid inputs\n"
+    },
+    {
+      "test": "Debug/host/build",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "test": "Debug/host",
+      "status": "PASS",
+      "detail": "mode=host-diagnostic\npid=379\nsession_id=NOT_AVAILABLE\nargument_count=2\nos=Linux 6.18.64\narchitecture=x86_64\nlogical_processors=9\npage_size=4096\nphysical_memory_bytes=10451402752\navailable_memory_bytes=7818661888\nstatus=OK\n"
+    },
+    {
+      "test": "Release/unit/build",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "test": "Release/unit",
+      "status": "PASS",
+      "detail": "PASS: normal, uint64 boundary, unavailable, sanitization, cleanup\nPASS: allocation failure\nPASS: output failure and cleanup\nPASS: malformed string handling\nPASS: invalid inputs\n"
+    },
+    {
+      "test": "Release/host/build",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "test": "Release/host",
+      "status": "PASS",
+      "detail": "mode=host-diagnostic\npid=395\nsession_id=NOT_AVAILABLE\nargument_count=2\nos=Linux 6.18.64\narchitecture=x86_64\nlogical_processors=9\npage_size=4096\nphysical_memory_bytes=10451402752\navailable_memory_bytes=7806992384\nstatus=OK\n"
+    },
+    {
+      "test": "pe_invalid",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "test": "wpbt_header",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "test": "pe_console",
+      "status": "PASS",
+      "detail": "PASS: x64 Console + 6 invalid inputs\n"
+    }
+  ]
+}
