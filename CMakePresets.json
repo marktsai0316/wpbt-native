@@ -1,0 +1,21 @@
+{
+  "version": 3,
+  "configurePresets": [
+    {"name": "host-clang-debug", "generator": "Ninja", "binaryDir": "${sourceDir}/build/clang-debug", "cacheVariables": {"CMAKE_C_COMPILER": "clang", "CMAKE_BUILD_TYPE": "Debug"}},
+    {"name": "host-clang-release", "inherits": "host-clang-debug", "binaryDir": "${sourceDir}/build/clang-release", "cacheVariables": {"CMAKE_BUILD_TYPE": "Release"}},
+    {"name": "host-gcc-debug", "inherits": "host-clang-debug", "binaryDir": "${sourceDir}/build/gcc-debug", "cacheVariables": {"CMAKE_C_COMPILER": "gcc"}},
+    {"name": "host-gcc-release", "inherits": "host-gcc-debug", "binaryDir": "${sourceDir}/build/gcc-release", "cacheVariables": {"CMAKE_BUILD_TYPE": "Release"}}
+  ],
+  "buildPresets": [
+    {"name": "host-clang-debug", "configurePreset": "host-clang-debug"},
+    {"name": "host-clang-release", "configurePreset": "host-clang-release"},
+    {"name": "host-gcc-debug", "configurePreset": "host-gcc-debug"},
+    {"name": "host-gcc-release", "configurePreset": "host-gcc-release"}
+  ],
+  "testPresets": [
+    {"name": "host-clang-debug", "configurePreset": "host-clang-debug", "output": {"outputOnFailure": true}},
+    {"name": "host-clang-release", "configurePreset": "host-clang-release", "output": {"outputOnFailure": true}},
+    {"name": "host-gcc-debug", "configurePreset": "host-gcc-debug", "output": {"outputOnFailure": true}},
+    {"name": "host-gcc-release", "configurePreset": "host-gcc-release", "output": {"outputOnFailure": true}}
+  ]
+}

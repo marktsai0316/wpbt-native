@@ -6,7 +6,7 @@
 
 需求基線：[plan.md](plan.md)；架構：[architecture.md](architecture.md)；安全政策：[SECURITY.md](SECURITY.md)；使用說明：[README.md](README.md)。
 
-目前只有文件，沒有程式碼、建置產物或已通過測試。不得擅自開始後續里程碑。
+目前處於 v0.1.0-dev；只建立可攜式 Core 與普通 Host 診斷測試程式。不得擅自開始後續里程碑。
 
 ## 2. Agent 工作規則（必須遵守）
 
@@ -72,6 +72,6 @@
 
 報告包括：版本與環境、指令（實際執行者）、測試 ID、預期結果、實際結果、狀態（PASS / FAIL / SKIP / NOT_AVAILABLE / NOT_RUN）、證據、限制、建議與待確認決策。Host 模擬或一般 Windows 測試不得冒充 Native / WPBT 開機驗證。
 
-## 7. 本次工作限制
+## 7. 目前階段工作限制
 
-僅交付五份繁體中文 Markdown 設計文件。不建立或修改程式碼、CMake 檔、測試腳本、第三方函式庫及 GitHub Repository；不推送、不執行 Native 程式、不變更 Firmware 或 Windows 配置。
+使用者已核准開始 v0.1 開發；此檢查點只包含 Core 與 Host 測試骨架，保留已確認安全邊界。不導入 LZMA SDK；僅在負責人明確授權後推送；不部署 WPBT、不變更 Firmware 或 Windows 配置。

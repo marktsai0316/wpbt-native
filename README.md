@@ -2,7 +2,7 @@
 
 一個以 Linux 為主要開發端的 Windows Native Application 診斷研究專案，使用 C、LLVM Clang、LLD、CMake、Ninja 與 LZMA SDK。專案預期產出精簡的 x64 Native PE，評估 Windows 10/11 早期開機環境之資訊取得、非執行性 PE Resource 資料處理與 WPBT 相容性。
 
-**目前狀態：v0.1 需求基線，12 個模組已確認，尚未開始開發。** 本次只有設計文件，沒有可編譯程式碼、可執行檔、測試報告或正式 WPBT 簽章。
+**目前狀態：v0.1.0-dev，Native Core 的可攜式診斷底層及一般 Host 測試程式已建立。** 尚未產出 Windows Native PE、WPBT 執行檔或正式簽章。這是開發檢查點，並非 v0.1 里程碑已全部驗收。實測紀錄見 [docs/test-report.md](docs/test-report.md)。
 
 ## 設計文件
 
@@ -50,17 +50,32 @@ Session、Window Station、Desktop 是不同的 Windows 概念。本專案只研
 
 Visual Studio IDE 不需要；Windows SDK、WDK、Native ABI 宣告及 import library 的實際需要程度待驗證。Windows 10/11 x64 為目標，不宣稱原生 Linux 可執行 Windows PE，也不宣稱 Linux 模擬可取代 Windows Native 測試。
 
-## 建置方式（尚未提供可執行的建置專案）
+## 目前建置及執行方式（Host 診斷）
 
-未來將提供 CMakeLists.txt、CMakePresets.json、LLVM 與 MinGW 工具鏈設定，以及 Linux Bash / Windows PowerShell 建置指引。規劃順序：
+目前 CMake 目標 wpbt_core、wpbt_host_diag、test_core 是一般 Host 程式及測試，不是 Native Subsystem，也不提供 WPBT 載入或部署機制。Linux 與 Windows 共用 Core；Windows 端使用普通 Win32 Console 測試環境，尚未執行測試。
 
-1. 取得負責人核准後建立 v0.1 Native Core 與建置基礎。
-2. 確認工具鏈版本、目標架構、SDK 來源及授權。
-3. 產出 Debug / Release，驗證 PE32+、Native Subsystem、相依性及安全旗標。
-4. 接著逐步導入其餘功能及 LZMA SDK（Encoder 只在開發端）。
-5. 比較完整產物體積、記憶體預算與效能，不以壓縮率作為唯一指標。
+Linux 使用 CMake 3.21 以上及 Ninja。已測 GCC 與 Zig 隨附的 Clang，獨立 clang 命令仍待驗證：
 
-本次不提供假設已可運作的 CMake 命令或測試結果，因為相關檔案尚未建立。
+```bash
+cmake --preset host-clang-debug
+cmake --build --preset host-clang-debug
+ctest --preset host-clang-debug
+./build/clang-debug/wpbt_host_diag
+```
+
+GCC 替代路徑：可直接編譯或使用 CMake。
+
+```bash
+mkdir -p build
+gcc -std=c11 -Wall -Wextra -Wpedantic -Werror -O0 -g -Iinclude src/core/core.c src/host/main.c -o build/wpbt_host_diag
+gcc -std=c11 -Wall -Wextra -Wpedantic -Werror -O0 -g -Iinclude src/core/core.c tests/test_core.c -o build/test_core
+./build/test_core
+./build/wpbt_host_diag
+```
+
+Release 可改用 `-Os -DNDEBUG`；CMake/GCC 預設為 host-gcc-debug、host-gcc-release。 Windows 若已備妥相容的 Clang/GCC、Ninja、CMake，亦可嘗試相同 Host 設定，產物為一般 Console EXE；不是 winbin.exe。
+
+核心的程式生命週期、配置/輸出失敗清理、診斷欄位狀態及自身 PID 等功能已在 Linux 驗證。真實 Native ABI、NTSTATUS、Windows 版本與 Session 資訊、PE 靜態檢查、開機相容性均待後續階段驗證。
 
 ## 測試方式（規劃）
 
@@ -116,3 +131,45 @@ Driver、Service 或 GUI 的部署不屬於此 Runtime，須由獨立且正常�
 ## 授權
 
 專案 License 尚未決定（MIT 曾被提出但未最終核准）；不得擅自套用。LZMA SDK 授權及其他第三方元件條款以選定版本原始文件為準，須納入授權清單。
+
+## 唯讀 PE 檢查工具
+
+使用 Python 3 執行 `python3 tools/inspect_pe.py sample.exe`。請以自己的測試檔路徑取代 sample.exe。工具不執行輸入檔，僅輸出 JSON。支援 64 MiB 以內、入口可對應至檔案區段的 PE32 及 PE32+。成功解析回傳 0，讀取或結構錯誤回傳 2。一般 DLL 匯入列於 imports，延遲匯入只回報目錄是否存在。無法藉此判定函式名稱、ABI、簽章或 WPBT 載入資格。此工具在開發端獨立執行，不加入 C Runtime。
+
+測試可執行 `python3 tests/test_inspect.py sample.exe`，請使用大於 512 bytes 的一般 x64 Console PE。
+
+## Linux 主機測試矩陣
+
+將下載的 wpbt_host_diag.exe 放在專案根目錄，備妥 CMake 3.21 以上、Ninja、GCC、Clang 和 Python 3.9 以上，執行下列命令。
+
+```bash
+bash tools/test_matrix.sh ./wpbt_host_diag.exe
+python3 tools/check_host.py --pe ./wpbt_host_diag.exe
+```
+
+第一行執行四組 CTest，報告存於 build/reports。可用 CLANG_BIN 和 GCC_BIN 指定編譯器執行檔路徑。第二行獨立用 GCC 驗證並輸出 JSON。未指定 --pe 時第二行略過正向 PE 測試。
+
+此 EXE 是一般 Windows x64 Console 診斷工具，交叉編譯方式如下。
+
+```bash
+zig cc -target x86_64-windows-gnu -Os -std=c11 -Iinclude src/core/core.c src/host/main.c -o wpbt_host_diag.exe
+```
+
+在 Windows PowerShell 執行 `.\wpbt_host_diag.exe` 可檢查目前程序的 PID、Session ID、參數數量與狀態。Windows OS 版本欄位目前固定為 NOT_AVAILABLE。未簽章，未在 Windows 執行驗證，請勿用於開機部署。
+
+## 系統資訊與 WPBT ACPI 標頭檢查增量
+
+本次 Host 診斷新增 architecture、logical_processors、page_size、physical_memory_bytes、available_memory_bytes 五個欄位。在 Windows 的一般使用者程序採 GetNativeSystemInfo 與 GlobalMemoryStatusEx；處理器數為目前群組/環境回報值，不保證涵蓋所有 CPU 群組。Linux 採 uname/sysconf，記憶體是主機可見頁數的位元組值，available_memory_bytes 對應 _SC_AVPHYS_PAGES，不等同 Windows 的 Available 或容器 cgroup 上限。版本與 Windows 實際執行仍待驗證。
+
+```bash
+python3 tools/check_wpbt_header.py --file existing-table.bin
+python3 -B tests/test_wpbt_header.py
+```
+
+Windows 下可直接執行 `python tools/check_wpbt_header.py` 查詢 GetSystemFirmwareTable 所回報 WPBT。工具只驗證 ACPI 共用標頭的 signature、length、revision（回報數值）和 checksum。不輸出原始表格、實體位址或內嵌資料，不解譯 Binary 內容。ACPI_HEADER_VALID 不代表完整 WPBT 格式合格、數位簽章可信或可載入。查不到表格或格式錯誤時回傳 2。未在 Windows 上驗證此查詢。
+
+參考：
+- https://learn.microsoft.com/en-us/windows/win32/api/sysinfoapi/nf-sysinfoapi-getsystemfirmwaretable
+- https://learn.microsoft.com/en-us/windows/win32/api/sysinfoapi/nf-sysinfoapi-getnativesysteminfo
+- https://learn.microsoft.com/windows/win32/api/sysinfoapi/nf-sysinfoapi-globalmemorystatusex
+- https://uefi.org/htmlspecs/ACPI_Spec_6_4_html/21_ACPI_Data_Tables_and_Table_Def_Language/ACPI_Data_Tables.html
